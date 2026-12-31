@@ -4,14 +4,15 @@ Grouped by [milestone](roadmap.md). Tick items off as they land, and break later
 
 ## Next up
 
-1. Blockly prototype (see Research)
-2. Milestone 1
+1. Playtest contracts 1 to 4 with at least three people
+2. Milestone 3
 
 ## Research
 
-- [ ] Blockly prototype: custom blocks, theme, limited toolbox, highlighting a running block, load size
-- [ ] Blockly keyboard and screen reader support
-- [ ] Check library licences
+- [x] Blockly prototype: custom blocks, theme, limited toolbox, highlighting a running block, load size
+- [x] Blockly keyboard support
+- [ ] Try the block editor with a real screen reader
+- [x] Check library licences (React is MIT, Blockly is Apache 2.0; check again when adding more)
 
 ## Milestone 0: Setup
 
@@ -27,43 +28,47 @@ Grouped by [milestone](roadmap.md). Tick items off as they land, and break later
 
 Language (1.x features):
 
-- [ ] Define AST types with IDs and source locations
-- [ ] Tokenizer with indentation
-- [ ] Parser with clear error messages
-- [ ] Checker for unlocks, names and argument counts
-- [ ] Printer, tested by printing and parsing again
-- [ ] Interpreter as a generator, with compute limits
+- [x] Define AST types with IDs and source locations
+- [x] Tokenizer with indentation
+- [x] Parser with clear error messages
+- [x] Checker for unlocks, names and argument counts
+- [x] Printer, tested by printing and parsing again
+- [x] Interpreter as a generator, with compute limits
 
 Simulation:
 
-- [ ] Layout loader with validation
-- [ ] Actions, battery and bumping
-- [ ] Bump, dirt and dock sensors
-- [ ] Battery, suction and carpet wheel upgrades
-- [ ] Unlock table, and the robot and firmware available at each contract
-- [ ] Trace recording
-- [ ] Goals, stars and program size
+- [x] Layout loader with validation
+- [x] Actions, battery and bumping
+- [x] Bump, dirt and dock sensors
+- [x] Battery, suction and carpet wheel upgrades
+- [x] Unlock table, and the robot and firmware available at each contract
+- [x] Trace recording
+- [x] Goals, stars and program size
 
 Content:
 
-- [ ] Contract type and content tests
-- [ ] Contracts 1 to 4 with reference solutions
+- [x] Contract type and content tests
+- [x] Contracts 1 to 4 with reference solutions
 
 ## Milestone 2: First playable
 
-- [ ] Block definitions for firmware 1.0 and 1.1
-- [ ] Block-to-AST compiler
-- [ ] Read-only text preview
-- [ ] Draw the room, dirt and robot
-- [ ] Playback: run, pause, step both ways, timeline, speed
-- [ ] Highlight the running block
-- [ ] Workshop screen and results
-- [ ] Keep interface text in one place for later translation
+- [x] Block definitions for firmware 1.0 and 1.1, with a fixed start block
+- [x] Host Blockly's media files with the game
+- [x] Load the block editor only when needed
+- [x] Show loose blocks as inactive
+- [x] Block-to-AST compiler
+- [x] Read-only text preview
+- [x] Draw the room, dirt and robot
+- [x] Playback: run, pause, step both ways, timeline, speed
+- [x] Highlight the running block and keep it in view
+- [x] Workshop screen and results
+- [x] Keep interface text in one place for later translation
 - [ ] Playtest with at least three people and write down findings
+- [ ] Draggable divider between room and editor
 
 ## Milestone 3: Progression
 
-- [ ] Blocks for conditions, `while` and sensors
+- [x] Blocks for conditions, `while` and sensors
 - [ ] Support for several layouts in the workshop
 - [ ] Contracts 5 and 6
 - [ ] Hardware and firmware calculated from completed contracts
@@ -76,9 +81,10 @@ Content:
 
 ## Milestone 4: Text code
 
-- [ ] Add variables, arithmetic, `break`, `continue`, `wait()` and `log()`
+- [x] Add `wait()` and `log()`
+- [ ] Add variables, comparisons, arithmetic, `break` and `continue`
 - [ ] Add functions
-- [ ] Add the battery gauge, dirt scanner, range finder and position tracker
+- [x] Add the battery gauge, dirt scanner, range finder and position tracker
 - [ ] CodeMirror with highlighting, automatic indentation and autocomplete
 - [ ] Underline errors while typing
 - [ ] Highlight the running line

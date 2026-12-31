@@ -75,6 +75,7 @@ All sensors also need firmware 1.2, which unlocks no later than the first of the
 - **Lists** are shared, not copied, when assigned or passed. An index outside the list is an error.
 - **Recursion** is allowed, up to a call depth of 100.
 - **Indentation** is four spaces per level. The editor converts tabs.
+- **Nesting** of blocks and parentheses is limited to 100 levels.
 
 ## Compute limits
 

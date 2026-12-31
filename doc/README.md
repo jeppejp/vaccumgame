@@ -2,7 +2,7 @@
 
 A browser game where you program a robot vacuum, clean people's homes, and unlock better hardware with every home you finish. You start with drag-and-drop blocks and graduate to text code.
 
-"Vacuum Game" is a working title. **Status:** the project skeleton is in place; the game itself is not started. Setup steps are in the [root README](../README.md).
+"Vacuum Game" is a working title. **Status:** contracts 1 to 4 are playable in the browser with blocks. There is no progression or saving yet. Setup steps are in the [root README](../README.md).
 
 ## Contents
 

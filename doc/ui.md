@@ -27,11 +27,13 @@
 | Goal: 90% clean           |  Log / errors                |
 | Battery 42/60   Tick 18   |  Program size 7              |
 +---------------------------+------------------------------+
-| [Run] [Step] [Reset]  |<---------o-------->|  1x 2x 8x   |
+| [Run] [Back] [Step] [Reset] |<---o--->| [Skip] 1x 2x 8x  |
 +----------------------------------------------------------+
 ```
 
-Room and editor sit side by side because players look back and forth constantly. The divider can be dragged. The design target is a window at least 1024 pixels wide.
+Room and editor sit side by side because players look back and forth constantly. The text version of a block program sits beside the blocks in a wide window, and below them in a narrow one. Dragging the divider is still to come. The design target is a window at least 1024 pixels wide.
+
+The room explains itself: a legend shows what each dirt level and floor in this room means for the current robot, pointing at a tile describes it, and the robot's battery and suction power are always visible.
 
 ## Playback
 
@@ -67,7 +69,7 @@ The final art direction is an [open question](decisions.md#open-questions). Deve
 
 ## Accessibility
 
-- Everything outside the block editor works with the keyboard. Block editor keyboard support needs [investigation](todo.md#research).
+- Everything works with the keyboard, including the block editor, where [Blockly provides it](architecture.md#block-editor).
 - Colour is never the only signal.
 - A reduced-motion setting, defaulting to the system preference.
 - Adjustable text size in the editor.

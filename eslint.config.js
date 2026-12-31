@@ -6,11 +6,11 @@ import tseslint from "typescript-eslint";
 
 // Folder boundaries are described in doc/architecture.md.
 const outsideCore = {
-  regex: "(^|/)(content|editor|render|ui|save|main)(/|\\.|$)",
+  regex: "(^|/)(content|editor|render|strings|ui|save|main)(/|\\.|$)",
   message: "core must not import from other folders.",
 };
 const outsideContent = {
-  regex: "(^|/)(editor|render|ui|save|main)(/|\\.|$)",
+  regex: "(^|/)(editor|render|strings|ui|save|main)(/|\\.|$)",
   message: "content may import only from core.",
 };
 const packages = {

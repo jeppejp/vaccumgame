@@ -15,7 +15,7 @@
 | Package manager | npm |
 | Hosting | Any static file host; no server |
 
-The reasons are in [decisions.md](decisions.md). Exact versions are pinned in `package.json`. Blockly, CodeMirror and Playwright are added when first needed.
+The reasons are in [decisions.md](decisions.md). Exact versions are pinned in `package.json`. CodeMirror and Playwright are added when first needed.
 
 ## Overview
 
@@ -54,6 +54,7 @@ src/
     blocks/       Blockly blocks and the block-to-AST compiler
     text/         CodeMirror setup
   render/         canvas drawing and playback
+  strings/        all interface text
   ui/             React screens and components
   save/           storage, versioning, export and import
 doc/
@@ -65,7 +66,7 @@ doc/
 
 - **Parser:** hand-written recursive descent, following the [grammar](language.md#grammar). It reports several errors at once where it can.
 - **AST:** every node has a unique `id` and a source location: a text range or a block ID. Playback uses this for highlighting.
-- **Checker:** takes the AST and the player's unlocks. It reports locked features, unknown names, wrong argument counts and misplaced statements before the run.
+- **Checker:** takes the AST and the player's unlocks. It reports locked features, unknown names, wrong argument counts and actions used as values before the run. Misplaced statements are caught by the parser.
 - **Printer:** turns an AST into text. It powers the text preview and **Convert to text**.
 - **Interpreter:** walks the AST as a TypeScript generator. It pauses at each action and passes it to the simulation, and it counts steps to apply the [compute limits](language.md#compute-limits).
 
@@ -77,10 +78,38 @@ interface ActionRequest {
   nodeId: number;
 }
 
-function* execute(program: Program, sensors: Sensors): Generator<ActionRequest, void, void>;
+function* execute(
+  program: Program,
+  sensors: Sensors,
+  log: (value: Value) => void,
+): Generator<ActionRequest, void, void>;
 ```
 
 Player code never goes through `eval` or becomes JavaScript, so it can only do what the interpreter allows.
+
+## Block editor
+
+A prototype confirmed that Blockly fits, and the real editor in `src/editor/blocks/` has replaced it. The prototype found:
+
+| Question | Finding |
+| --- | --- |
+| Custom blocks | All 1.x features work. Sensors only fit into condition slots |
+| Styling | The `zelos` renderer with our own theme suits the game, in light and dark |
+| Limited toolbox | It can be swapped at any time to show only unlocked blocks |
+| Highlighting | Works by block ID, straight from the trace. The default effect washes out the label, so we use an outline instead |
+| Load size | About 205 kB compressed, including our language, simulation and contracts. Load it only when a contract is opened |
+| Keyboard | Built in since Blockly 13: adding and connecting blocks works without a mouse |
+| Screen readers | Blocks have labels, and moves are announced. Not yet tried with a real screen reader |
+| Licence | Apache 2.0 |
+
+How the editor works:
+
+- **Blockly's media files ship with the game.** By default it loads images and sounds from its own website, which would contact an outside server and break offline play. A small plugin in `vite.config.ts` copies them into the build.
+- **It loads separately** from the rest of the game, when a contract opens.
+- **One fixed start block.** Only blocks attached to it run. Loose blocks are ignored, and are greyed out.
+- **`if` and `if / else` are enough blocks.** An `if` alone inside `else` compiles to `elif`.
+- **Empty slots and empty loops** are reported by the block compiler, since text cannot express them.
+- **Follow the running block** by scrolling, because long programs do not fit on screen.
 
 ## Simulation
 
@@ -89,9 +118,9 @@ function run(program: Program, layout: Layout, robot: RobotSpec): Trace;
 
 interface Trace {
   frames: Frame[];     // one per tick
-  logs: LogEntry[];
+  logs: { tick: number; value: Value }[];
   ending: "finished" | "battery" | "tick-limit" | "error";
-  error?: RuntimeError;
+  error?: Issue;       // a message and a location
 }
 
 interface Frame {
@@ -100,25 +129,35 @@ interface Frame {
   robot: { x: number; y: number; heading: 0 | 1 | 2 | 3; battery: number };
   bumped: boolean;
   dirtChange?: { x: number; y: number; from: number; to: number };
-  pets: { x: number; y: number }[];
 }
 ```
 
 - Frames store dirt as changes that can be reversed, so stepping backward is cheap.
-- Logs and errors carry the tick at which they happened.
+- Each log entry carries the tick at which it happened. An error always comes after the last frame.
+- Pet positions will be added to frames together with pets, in Milestone 5.
 - Rules use whole numbers only, and never the clock or random numbers. This is what makes runs repeatable.
 - Runs happen on the main thread at first. If a run regularly takes over 50 ms, move it to a Web Worker; the pure core makes that straightforward.
+
+## Rendering and playback
+
+- `render/playback.ts` turns a trace and a time into a **moment**: the dirt, the robot, and how far it is through the current action. It is plain code with tests. Because it works from the trace, going backward needs nothing special.
+- `render/drawRoom.ts` draws a moment on a canvas with simple shapes. Dirt is drawn on top of the floor, so carpet stays visible.
+- `ui/usePlayback.ts` moves time forward. With reduced motion on, the robot jumps from tile to tile.
+
+## Interface text
+
+Interface text is in `src/strings/en.ts`. Two kinds live elsewhere: messages about the player's program in `core/language`, and client messages with their contracts. Both will need attention if the game is translated.
 
 ## Contract format
 
 Contracts are TypeScript data, so mistakes show up at compile time. Layouts are drawn as text:
 
 ```ts
-export const firstCharge: Contract = {
+const firstCharge: Contract = {
   id: "first-charge",
-  number: 1,
   title: "First Charge",
-  unlocks: { hardware: ["battery-2"] },
+  message: "Just the hallway, please.", // what the client says
+  starter: ["forward"],                // blocks already in place
   goals: { cleanPercent: 100, returnToDock: false },
   par: { ticks: 6, size: 6 },
   layouts: [
@@ -128,9 +167,14 @@ export const firstCharge: Contract = {
       dirt: ["0111"],
     },
   ],
-  reference: {
-    source: `forward()\nclean()\nforward()\nclean()\nforward()\nclean()\n`,
-  },
+  reference: `
+forward()
+clean()
+forward()
+clean()
+forward()
+clean()
+`,
 };
 ```
 
@@ -139,7 +183,9 @@ export const firstCharge: Contract = {
 | `floor` | `D` dock, `.` hard floor, `~` carpet, `#` wall, `F` furniture |
 | `dirt` | `0` to `3` |
 
-Pets are a separate optional list with a start tile and a patrol. The `id` is used in save files and must never change.
+A contract's number is its place in the `contracts` list. What each contract unlocks is one table in `src/core/progression/unlocks.ts`, because error messages in `core` need it too.
+
+Pets will be a separate optional list with a start tile and a patrol. The `id` is used in save files and must never change.
 
 ## Save data
 
@@ -179,7 +225,7 @@ Content tests matter most: a rule change can quietly make a contract impossible,
 | Risk | Response |
 | --- | --- |
 | Two editors double the work | Shared AST; blocks limited to 1.x features |
-| Blockly is hard to style or slow to load | Try it in a small prototype before building on it; load it on demand |
+| Blockly slows down the first visit | Load it on demand; styling was settled by the [prototype](#block-editor) |
 | The jump from blocks to text loses beginners | Text preview from the start; playtest contracts 6 to 8 early |
 | Rule changes break existing contracts | Content tests on every change |
 | Too much content for the time available | Milestones ship a complete small game first |

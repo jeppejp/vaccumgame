@@ -1,12 +1,306 @@
 :root {
   color-scheme: light dark;
+  --page: light-dark(#faf6ef, #211e1b);
+  --panel: light-dark(#fffdf9, #2b2723);
+  --line: light-dark(#ded5c6, #48413a);
+  --ink: light-dark(#2f2a25, #f1eae0);
+  --soft: light-dark(#6b6156, #b9ada0);
+  --accent: light-dark(#1f6f78, #7cc5cd);
+  --on-accent: light-dark(#ffffff, #14292c);
+  --good: light-dark(#e6f1dd, #2c3a24);
+  --bad: light-dark(#fbe7da, #45301f);
   font-family: system-ui, sans-serif;
+  font-size: 15px;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--page);
+  color: var(--ink);
 }
 
-main {
-  padding: 2rem;
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+p,
+dl,
+dd,
+ul,
+pre {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.1rem;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+
+button:enabled:hover {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.workshop {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(20rem, 2fr) minmax(22rem, 3fr);
+  grid-template-rows: minmax(0, 1fr) 9rem;
+}
+
+.left {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+
+.message {
+  padding: 0.6rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+.room {
+  flex: none;
+  display: grid;
+  justify-items: center;
+}
+
+.room canvas {
+  display: block;
+  border-radius: 4px;
+}
+
+.pointed {
+  color: var(--soft);
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.87rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend canvas {
+  border-radius: 3px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.facts dt {
+  color: var(--soft);
+  font-size: 0.8rem;
+}
+
+.facts dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem,
+.results {
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--bad);
+}
+
+.results {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.results.passed {
+  background: var(--good);
+}
+
+.results ul {
+  padding-left: 1.2rem;
+}
+
+.results .stars {
+  padding: 0;
+  list-style: none;
+}
+
+.stars li {
+  color: var(--soft);
+}
+
+.stars .earned {
+  color: inherit;
+}
+
+.stars span {
+  display: inline-block;
+  width: 1.4rem;
+  font-size: 1.1rem;
+}
+
+.blocks {
+  min-width: 0;
+  min-height: 0;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+
+/* The running block gets an outline, so colour is not the only signal. */
+.blocklyHighlighted > .blocklyPath {
+  stroke: var(--ink) !important;
+  stroke-width: 4px !important;
+  /* Blockly's default bevel makes the label hard to read. */
+  filter: none !important;
+}
+
+.code {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.3rem 1rem;
+  min-height: 0;
+  padding: 0.6rem 1rem;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+
+.code h2,
+.code p {
+  color: var(--soft);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.code pre {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  overflow: auto;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.controls .run {
+  min-width: 6.5rem;
+}
+
+.controls input[type="range"] {
+  flex: 1;
+  min-width: 6rem;
+  accent-color: var(--accent);
+}
+
+.controls .tick {
+  min-width: 7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls fieldset {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend {
+  float: left;
+  padding: 0;
+}
+
+/* With room to spare, the text sits beside the blocks it mirrors. */
+@media (min-width: 1250px) {
+  .workshop {
+    grid-template-columns: minmax(22rem, 2fr) minmax(26rem, 3fr) 17rem;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .code {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
 }
