@@ -4,9 +4,8 @@ Grouped by [milestone](roadmap.md). Tick items off as they land, and break later
 
 ## Next up
 
-1. Put the repository on GitHub so the automatic checks run
-2. Blockly prototype (see Research)
-3. Milestone 1
+1. Blockly prototype (see Research)
+2. Milestone 1
 
 ## Research
 
@@ -22,7 +21,7 @@ Grouped by [milestone](roadmap.md). Tick items off as they land, and break later
 - [x] Add the lint rule for [folder boundaries](architecture.md#folders)
 - [x] Add Vitest with one sample test
 - [x] Write a root `README.md` with setup steps
-- [ ] Run lint, tests and build automatically on each push (workflow written in `.github/workflows/ci.yml`; needs a GitHub repository to run)
+- [x] Run lint, tests and build automatically on each push
 
 ## Milestone 1: Core
 
