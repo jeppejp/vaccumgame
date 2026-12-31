@@ -3,6 +3,7 @@ import * as messages from "blockly/msg/en";
 import type { Loadout } from "../../core/progression/unlocks";
 import { unlockedBlocks } from "./blocks";
 import { type CompiledBlocks, compileBlocks } from "./compile";
+import { insertBlock } from "./insert";
 import { darkTheme, lightTheme } from "./theme";
 
 /** A block program in Blockly's own format, for keeping and restoring. */
@@ -84,6 +85,8 @@ export function createBlockEditor(
     report();
   });
 
+  addOnClick(workspace);
+
   const resize = new ResizeObserver(() => Blockly.svgResize(workspace));
   resize.observe(container);
   report();
@@ -106,6 +109,55 @@ export function createBlockEditor(
       workspace.dispose();
     },
   };
+}
+
+/** Lets the player add blocks by clicking them in the toolbox. */
+function addOnClick(workspace: Blockly.WorkspaceSvg) {
+  const toolbox = workspace.getFlyout()?.getWorkspace();
+  if (!toolbox) return;
+
+  // Pressing a toolbox block takes the selection away from the program, so
+  // remember which block the player chose there.
+  let selectedId: string | undefined;
+  workspace.addChangeListener((event) => {
+    if (event instanceof Blockly.Events.Selected && event.newElementId) {
+      selectedId = event.newElementId;
+    } else if (
+      event instanceof Blockly.Events.Click &&
+      event.targetType === "workspace"
+    ) {
+      selectedId = undefined;
+    }
+  });
+
+  const add = (clicked: Blockly.Block) => {
+    const state = Blockly.serialization.blocks.save(clicked);
+    if (!state) return;
+    const selected = selectedId ? workspace.getBlockById(selectedId) : null;
+    const { bottom } = workspace.getBlocksBoundingBox();
+
+    // One group, so that a single undo removes the block again.
+    Blockly.Events.setGroup(true);
+    const block = Blockly.serialization.blocks.append(state, workspace, {
+      recordUndo: true,
+    }) as Blockly.BlockSvg;
+    if (!insertBlock(block, selected)) block.moveBy(30, bottom + 30);
+    Blockly.Events.setGroup(false);
+
+    selectedId = block.id;
+    Blockly.getFocusManager().focusNode(block);
+    void Blockly.renderManagement.finishQueuedRenders().then(() => {
+      if (block.isDisposed()) return;
+      workspace.scrollBoundsIntoView(
+        block.getBoundingRectangleWithoutChildren(),
+      );
+    });
+  };
+  toolbox.addChangeListener((event) => {
+    if (!(event instanceof Blockly.Events.Click) || !event.blockId) return;
+    const clicked = toolbox.getBlockById(event.blockId);
+    if (clicked) add(clicked);
+  });
 }
 
 function newProgram(starter: readonly string[]): SavedBlocks {

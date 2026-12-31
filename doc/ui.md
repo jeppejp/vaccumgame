@@ -50,6 +50,11 @@ Layouts are marked as passed or failed after a run, so players can go straight t
 
 **Blocks:** a toolbox with only the unlocked blocks, grouped as Actions, Control and Sensors. New blocks are badged the first time they appear. A panel shows the matching text.
 
+Blocks are added by dragging them, or by clicking them in the toolbox. A clicked block becomes the selected block, so clicking several builds a program from top to bottom:
+
+- An action or control block goes inside the selected block if that has an empty body, and otherwise below it. With nothing selected it goes at the end of the program.
+- A condition goes into the nearest empty condition, looking outwards from the selected block and then through the whole program. If there is none, it is placed loose below the program.
+
 **Text:** syntax highlighting, autocomplete for unlocked functions, errors underlined while typing, and a reference panel listing everything available. Locked features are listed with how to unlock them.
 
 ## Teaching

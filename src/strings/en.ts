@@ -51,9 +51,9 @@ export const en = {
   program: {
     heading: "Your program as text",
     size: (size: number) => plural(size, "statement", "statements"),
-    empty: "Attach blocks under “when I press Run”.",
+    empty: "Click blocks to add them, or drag them under “when I press Run”.",
     nothingToRun:
-      "Your robot has nothing to do yet. Attach a block under “when I press Run”.",
+      "Your robot has nothing to do yet. Click a block to add it, or drag it under “when I press Run”.",
   },
 
   robot: {

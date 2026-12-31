@@ -64,6 +64,7 @@ Content:
 - [x] Workshop screen and results
 - [x] Keep interface text in one place for later translation
 - [ ] Playtest with at least three people and write down findings
+- [x] Add blocks by clicking them in the toolbox
 - [ ] Draggable divider between room and editor
 
 ## Milestone 3: Progression
