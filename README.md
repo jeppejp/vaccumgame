@@ -15,11 +15,12 @@ Then open http://localhost:5173.
 
 ## Commands
 
-| Command          | What it does                                    |
-| ---------------- | ----------------------------------------------- |
-| `npm run dev`    | Start the development server                    |
-| `npm test`       | Run the tests once                              |
-| `npm run lint`   | Check code rules, folder boundaries, formatting |
-| `npm run format` | Fix formatting                                  |
-| `npm run build`  | Check types and build into `dist/`              |
-| `npm run check`  | Lint, test and build, as CI does                |
+| Command                | What it does                                       |
+| ---------------------- | -------------------------------------------------- |
+| `npm run dev`          | Start the development server                       |
+| `npm test`             | Run the tests once                                 |
+| `npm run lint`         | Check code rules, folder boundaries, formatting    |
+| `npm run format`       | Fix formatting                                     |
+| `npm run build`        | Check types and build into `dist/`                 |
+| `npm run test:browser` | Play the built game in Edge or Chrome; build first |
+| `npm run check`        | All of the above except formatting, as CI does     |

@@ -132,4 +132,134 @@ repeat 4:
 `,
     ],
   },
+  {
+    // Checking for dirt saves time; the sofa makes counting tiles useless.
+    id: "they-moved-the-sofa",
+    title: "They Moved the Sofa",
+    message:
+      "We keep moving the furniture, so one program has to work for every layout. Let the robot look before it drives: if the way is blocked, turn.",
+    goals: { cleanPercent: 100, returnToDock: false },
+    par: { ticks: 24, size: 6 },
+    layouts: [
+      {
+        start: "east",
+        floor: [
+          "D...F.", //
+          ".FF.F.",
+          ".FF...",
+          "......",
+        ],
+        dirt: [
+          "002000", //
+          "000100",
+          "200000",
+          "012000",
+        ],
+      },
+      {
+        start: "east",
+        floor: [
+          "D.....", //
+          ".FFFF.",
+          "......",
+          ".FFFFF",
+        ],
+        dirt: [
+          "010020", //
+          "000001",
+          "020100",
+          "000000",
+        ],
+      },
+      {
+        start: "east",
+        floor: [
+          "D.....", //
+          ".FFFF.",
+          ".FFFF.",
+          "......",
+        ],
+        dirt: [
+          "000102", //
+          "100000",
+          "000002",
+          "200100",
+        ],
+      },
+    ],
+    reference: `
+repeat 15:
+    if blocked_ahead():
+        turn_right()
+    forward()
+    if dirt_here():
+        clean()
+`,
+  },
+  {
+    // Corners go both ways, so turning right at every wall is not enough.
+    id: "follow-the-wall",
+    title: "Follow the Wall",
+    message:
+      "The dirt gathers along the walls, and there are corners everywhere. Keep the robot's left side to the wall all the way round, and stop when it is back at the dock.",
+    goals: { cleanPercent: 100, returnToDock: true },
+    par: { ticks: 68, size: 8 },
+    layouts: [
+      {
+        start: "east",
+        floor: [
+          "D...##", //
+          "....##",
+          "......",
+          "......",
+        ],
+        dirt: [
+          "010200", //
+          "000000",
+          "200012",
+          "001001",
+        ],
+      },
+      {
+        start: "east",
+        floor: [
+          "D.....", //
+          "......",
+          "..##..",
+          "..##..",
+        ],
+        dirt: [
+          "001002", //
+          "002100",
+          "000010",
+          "210000",
+        ],
+      },
+      {
+        start: "east",
+        floor: [
+          "D.##..", //
+          "..##..",
+          "......",
+          "......",
+        ],
+        dirt: [
+          "010012", //
+          "000000",
+          "002001",
+          "200200",
+        ],
+      },
+    ],
+    reference: `
+forward()
+while not at_dock():
+    if dirt_here():
+        clean()
+    turn_left()
+    while blocked_ahead():
+        turn_right()
+    forward()
+`,
+  },
 ];

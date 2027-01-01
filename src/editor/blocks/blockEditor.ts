@@ -1,13 +1,11 @@
 import * as Blockly from "blockly/core";
 import * as messages from "blockly/msg/en";
 import type { Loadout } from "../../core/progression/unlocks";
+import type { SavedBlocks } from "../../save/save";
 import { unlockedBlocks } from "./blocks";
 import { type CompiledBlocks, compileBlocks } from "./compile";
 import { insertBlock } from "./insert";
 import { darkTheme, lightTheme } from "./theme";
-
-/** A block program in Blockly's own format, for keeping and restoring. */
-export type SavedBlocks = Record<string, unknown>;
 
 export interface BlockProgram extends CompiledBlocks {
   saved: SavedBlocks;
@@ -45,10 +43,10 @@ export function createBlockEditor(
     theme: dark ? darkTheme : lightTheme,
     toolbox: {
       kind: "flyoutToolbox",
-      contents: unlockedBlocks(loadout).map((type) => ({
-        kind: "block",
-        type,
-      })),
+      contents: unlockedBlocks(loadout).flatMap((type) => [
+        { kind: "block", type },
+        { kind: "sep", gap: "10" },
+      ]),
     },
     media,
     sounds: false,
@@ -57,10 +55,7 @@ export function createBlockEditor(
     move: { scrollbars: true, drag: true, wheel: true },
   });
 
-  Blockly.serialization.workspaces.load(
-    saved ?? newProgram(starter),
-    workspace,
-  );
+  loadProgram(workspace, saved, newProgram(starter));
   workspace.clearUndo();
 
   const report = () =>
@@ -158,6 +153,24 @@ function addOnClick(workspace: Blockly.WorkspaceSvg) {
     const clicked = toolbox.getBlockById(event.blockId);
     if (clicked) add(clicked);
   });
+}
+
+/** A program from a damaged or edited save must not stop the game. */
+function loadProgram(
+  workspace: Blockly.Workspace,
+  saved: SavedBlocks | undefined,
+  fallback: SavedBlocks,
+) {
+  const { load } = Blockly.serialization.workspaces;
+  if (saved) {
+    try {
+      load(saved, workspace);
+      if (workspace.getBlocksByType("start").length === 1) return;
+    } catch {
+      // Start over below.
+    }
+  }
+  load(fallback, workspace);
 }
 
 function newProgram(starter: readonly string[]): SavedBlocks {

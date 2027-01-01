@@ -15,7 +15,7 @@
 | Package manager | npm |
 | Hosting | Any static file host; no server |
 
-The reasons are in [decisions.md](decisions.md). Exact versions are pinned in `package.json`. CodeMirror and Playwright are added when first needed.
+The reasons are in [decisions.md](decisions.md). Exact versions are pinned in `package.json`. CodeMirror is added when first needed.
 
 ## Overview
 
@@ -56,7 +56,8 @@ src/
   render/         canvas drawing and playback
   strings/        all interface text
   ui/             React screens and components
-  save/           storage, versioning, export and import
+  save/           save format, versioning, storage
+e2e/              browser tests
 doc/
 ```
 
@@ -195,15 +196,19 @@ Stored in the browser's `localStorage` as JSON:
 interface SaveV1 {
   version: 1;
   completed: Record<string, { stars: { speed: boolean; tidy: boolean }; bestTicks: number; bestSize: number }>;
-  programs: Record<string, { active: "blocks" | "text"; blocks?: unknown; text?: string }>;
-  settings: Settings;
+  programs: Record<string, { blocks: SavedBlocks }>;
 }
 ```
 
 - Unlocked hardware and firmware are **calculated** from completed contracts, never stored. They cannot get out of step.
-- Block programs are stored in Blockly's own format, text programs as plain text.
-- Each format change raises `version` and adds a migration function with a test.
-- A save that cannot be read is kept under a backup key, and the player is told.
+- Both keys are contract IDs. Stars and bests are collected over all passed runs.
+- A contract counts as completed when the player sees the passing result, not when it is calculated.
+- Contracts are played in order, so the first one not completed decides what is open and unlocked.
+- Block programs are stored in Blockly's own format. If Blockly cannot load one, the contract starts with a fresh program. Text programs and settings will be added as optional fields.
+- Every change is stored at once. A game open in another tab picks it up, so two tabs do not undo each other's progress.
+- Each breaking format change raises `version` and adds a migration with a test.
+- A save that cannot be read is kept under a backup key. The player is told and can download it.
+- If the browser refuses to store anything, a notice says so.
 - Players can export and import saves as a file, because clearing browser data deletes them.
 
 ## Testing
@@ -216,7 +221,9 @@ interface SaveV1 {
 | Content | For each contract: the layouts are valid, and the reference solution passes with only the hardware and firmware unlocked by earlier contracts (the [solvability rule](progression.md#contracts-and-unlocks)) |
 | Pars | Each par is reachable by the reference solution, or by one in the optional `parSolutions` list when the two stars need different programs |
 | Saves | Every old version migrates |
-| Browser | Complete contract 1, reload, and find progress kept |
+| Browser | Progress survives a reload, export and import, unreadable saves, two tabs, and playing contracts 1 to 6 by clicking blocks |
+
+Browser tests use Playwright on the built game, with the browser already installed (Edge on Windows, Chrome elsewhere), so no extra browser is downloaded.
 
 Content tests matter most: a rule change can quietly make a contract impossible, and these tests catch it.
 

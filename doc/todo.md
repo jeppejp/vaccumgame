@@ -4,8 +4,8 @@ Grouped by [milestone](roadmap.md). Tick items off as they land, and break later
 
 ## Next up
 
-1. Playtest contracts 1 to 4 with at least three people
-2. Milestone 3
+1. Playtest contracts 1 to 6 with at least three people
+2. Milestone 4
 
 ## Research
 
@@ -70,15 +70,15 @@ Content:
 ## Milestone 3: Progression
 
 - [x] Blocks for conditions, `while` and sensors
-- [ ] Support for several layouts in the workshop
-- [ ] Contracts 5 and 6
-- [ ] Hardware and firmware calculated from completed contracts
-- [ ] Show new unlocks on the results screen
-- [ ] Robot screen listing hardware and sensors
-- [ ] Contract board and title screen
-- [ ] Saving, versioning, backup of unreadable saves
-- [ ] Save export and import
-- [ ] Browser test: complete contract 1, reload, progress kept
+- [x] Support for several layouts in the workshop
+- [x] Contracts 5 and 6
+- [x] Hardware and firmware calculated from completed contracts
+- [x] Show new unlocks on the results screen
+- [x] Robot screen listing hardware and sensors
+- [x] Contract board and title screen
+- [x] Saving, versioning, backup of unreadable saves
+- [x] Save export and import
+- [x] Browser test: complete contract 1, reload, progress kept
 
 ## Milestone 4: Text code
 
@@ -86,6 +86,7 @@ Content:
 - [ ] Add variables, comparisons, arithmetic, `break` and `continue`
 - [ ] Add functions
 - [x] Add the battery gauge, dirt scanner, range finder and position tracker
+- [ ] Remove the note that firmware 2.0 is still being built, in `src/strings/en.ts`
 - [ ] CodeMirror with highlighting, automatic indentation and autocomplete
 - [ ] Underline errors while typing
 - [ ] Highlight the running line
@@ -104,7 +105,8 @@ Content:
 - [ ] Final art and animation
 - [ ] Sound
 - [ ] Hints
-- [ ] Settings and [accessibility](ui.md#accessibility) pass
+- [ ] Badge new blocks the first time they appear
+- [ ] Settings screen and [accessibility](ui.md#accessibility) pass
 - [ ] Balance unlock order, battery costs and pars
 
 ## Milestone 6: Release

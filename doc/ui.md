@@ -4,12 +4,14 @@
 
 | Screen | Purpose |
 | --- | --- |
-| Title | Continue, new game, settings |
+| Title | Continue, new game, save export and import |
 | Contract board | Choose a contract; shows stars, what each contract unlocks, and what is still locked |
 | Workshop | The main screen: room, program and playback |
 | Robot | See unlocked hardware and sensors, and what they do |
 | Results | Stars, new unlocks, next contract |
-| Settings | Sound, motion, colours, text size, save export and import |
+| Settings | Sound, motion, colours, text size (Milestone 5) |
+
+The title screen appears each time the game opens. **New game** goes straight into contract 1, and **Continue** goes to the contract board. Starting a new game or loading a file asks first if it would erase progress. Results appear inside the workshop, below the room.
 
 ## Workshop layout
 
@@ -44,11 +46,11 @@ Pressing Run calculates every layout immediately, then animates the selected one
 - Highlighting the current block or line at every moment
 - Jumping to the first error or bump
 
-Layouts are marked as passed or failed after a run, so players can go straight to the failing one. Editing the program ends playback and resets the room.
+Layouts are marked as passed or failed once the player has watched or skipped a run. If one failed, the results describe the first failing layout and offer to play it. Editing the program ends playback and resets the room.
 
 ## Editors
 
-**Blocks:** a toolbox with only the unlocked blocks, grouped as Actions, Control and Sensors. New blocks are badged the first time they appear. A panel shows the matching text.
+**Blocks:** a toolbox with only the unlocked blocks, in the order actions, conditions, control. The tall control blocks come last, so that as many blocks as possible fit without scrolling. New blocks will be badged the first time they appear. A panel shows the matching text.
 
 Blocks are added by dragging them, or by clicking them in the toolbox. A clicked block becomes the selected block, so clicking several builds a program from top to bottom:
 

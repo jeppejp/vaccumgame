@@ -1,53 +1,113 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { contracts } from "../content/contracts";
-import { loadoutAfter } from "../core/progression/unlocks";
-import type { SavedBlocks } from "../editor/blocks/blockEditor";
+import { type Loadout, loadoutAfter } from "../core/progression/unlocks";
+import type { Score } from "../core/scoring/score";
+import {
+  completedCount,
+  hasProgress,
+  keepProgram,
+  newSave,
+  recordPass,
+  type SavedBlocks,
+} from "../save/save";
+import type { Loaded } from "../save/storage";
 import { en } from "../strings/en";
+import { Board } from "./Board";
+import { RobotScreen } from "./RobotScreen";
+import { Title } from "./Title";
+import { useSave } from "./useSave";
 import { Workshop } from "./Workshop";
 
-export function App() {
-  const [index, setIndex] = useState(0);
-  // Kept only until the page closes. Real saves arrive with Milestone 3.
-  const [programs, setPrograms] = useState<Record<string, SavedBlocks>>({});
-  const loadout = useMemo(() => loadoutAfter(index), [index]);
+type Screen =
+  | { name: "title" }
+  | { name: "board" }
+  | { name: "robot" }
+  // The robot does not change while a contract is open.
+  | { name: "contract"; index: number; loadout: Loadout; firstTime: boolean };
+
+export function App({ loaded }: { loaded: Loaded }) {
+  const { save, update, storing } = useSave(loaded.save);
+  const [screen, setScreen] = useState<Screen>({ name: "title" });
+  const completed = completedCount(save, contracts);
+
+  const openContract = (index: number, done = completed) =>
+    setScreen({
+      name: "contract",
+      index,
+      loadout: loadoutAfter(done),
+      firstTime: index >= done,
+    });
+  const openBoard = () => setScreen({ name: "board" });
+
+  const index = screen.name === "contract" ? screen.index : -1;
   const contract = contracts[index];
   const id = contract?.id ?? "";
-
-  const save = useCallback(
-    (saved: SavedBlocks) =>
-      setPrograms((current) => ({ ...current, [id]: saved })),
-    [id],
+  const keep = useCallback(
+    (blocks: SavedBlocks) => update((save) => keepProgram(save, id, blocks)),
+    [update, id],
+  );
+  const pass = useCallback(
+    (score: Score) => update((save) => recordPass(save, id, score)),
+    [update, id],
   );
 
-  if (!contract) throw new Error(`There is no contract ${index + 1}`);
   return (
     <>
-      <header>
-        <h1>{en.title}</h1>
-        <label>
-          {en.contract}{" "}
-          <select
-            value={index}
-            onChange={(event) => setIndex(Number(event.currentTarget.value))}
-          >
-            {contracts.map(({ title }, number) => (
-              <option key={title} value={number}>
-                {number + 1}. {title}
-              </option>
-            ))}
-          </select>
-        </label>
-      </header>
-      <Workshop
-        key={id}
-        contract={contract}
-        loadout={loadout}
-        saved={programs[id]}
-        onSave={save}
-        onNext={
-          index + 1 < contracts.length ? () => setIndex(index + 1) : undefined
-        }
-      />
+      {!storing && (
+        <p className="notice" role="alert">
+          {en.save.notStoring}
+        </p>
+      )}
+      {screen.name === "title" && (
+        <Title
+          save={save}
+          unreadable={loaded.unreadable}
+          onContinue={hasProgress(save) ? openBoard : undefined}
+          onNewGame={() => {
+            update(() => newSave);
+            openContract(0, 0);
+          }}
+          onLoad={(other) => {
+            update(() => other);
+            openBoard();
+          }}
+        />
+      )}
+      {screen.name === "board" && (
+        <Board
+          contracts={contracts}
+          save={save}
+          completed={completed}
+          onOpen={openContract}
+          onRobot={() => setScreen({ name: "robot" })}
+          onTitle={() => setScreen({ name: "title" })}
+        />
+      )}
+      {screen.name === "robot" && (
+        <RobotScreen
+          completed={completed}
+          contractCount={contracts.length}
+          onBack={openBoard}
+        />
+      )}
+      {screen.name === "contract" && contract && (
+        <Workshop
+          key={id}
+          contract={contract}
+          number={index + 1}
+          loadout={screen.loadout}
+          firstTime={screen.firstTime}
+          saved={save.programs[id]?.blocks}
+          onSave={keep}
+          onPass={pass}
+          onBack={openBoard}
+          onNext={
+            index + 1 < contracts.length
+              ? () => openContract(index + 1)
+              : undefined
+          }
+        />
+      )}
     </>
   );
 }

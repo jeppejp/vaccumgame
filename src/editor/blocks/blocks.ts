@@ -91,7 +91,10 @@ Blockly.common.defineBlocksWithJsonArray([
   },
 ]);
 
-/** The block types the player has unlocked, in toolbox order. */
+/**
+ * The block types the player has unlocked, in toolbox order. Tall blocks come
+ * last, so that as many as possible fit without scrolling.
+ */
 export function unlockedBlocks(loadout: Loadout): string[] {
   const from = (firmware: Firmware, types: readonly string[]) =>
     hasFirmware(loadout, firmware) ? types : [];
@@ -101,7 +104,8 @@ export function unlockedBlocks(loadout: Loadout): string[] {
   });
   return [
     ...actionTypes,
+    ...from("1.2", [...sensors, "not", "logic"]),
     ...from("1.1", ["repeat"]),
-    ...from("1.2", ["while", "if", "if_else", ...sensors, "not", "logic"]),
+    ...from("1.2", ["while", "if", "if_else"]),
   ];
 }
